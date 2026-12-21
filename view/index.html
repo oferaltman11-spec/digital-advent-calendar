@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>A little calendar, made just for you · Little Doors</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Someone made you a personalized digital advent calendar. Open one little door each day.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Little Doors">
+<meta property="og:title" content="Someone made you a little calendar 🎁">
+<meta property="og:description" content="A personalized digital calendar: one little door to open every day.">
+<meta property="og:image" content="https://oferaltman11-spec.github.io/digital-advent-calendar/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b4a3b">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=Outfit:wght@400;500;600;700&family=Fredoka:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/calendar.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body { min-height: 100vh; min-height: 100dvh; line-height: 1.5; overflow-x: hidden; }
+  button { font: inherit; }
+  .hidden { display: none !important; }
+  a { color: inherit; }
+
+  /* cover */
+  #cover { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 32px 22px; text-align: center; }
+  .cover-inner { max-width: 440px; animation: rise .8s cubic-bezier(.2,.9,.3,1); }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+  .seal { width: 112px; height: 112px; margin: 0 auto 22px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--accent); color: #2a1a08; box-shadow: 0 0 0 8px rgba(255,255,255,.08), 0 18px 40px rgba(0,0,0,.35); animation: breathe 3s ease-in-out infinite; }
+  .seal b { font-family: var(--numfont); font-size: 2.6rem; line-height: 1; font-weight: 800; }
+  .seal small { font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; margin-top: 2px; }
+  @keyframes breathe { 50% { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(255,255,255,.05), 0 22px 46px rgba(0,0,0,.38); } }
+  .kicker { font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .cover-for { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(2.3rem, 10vw, 3.4rem); line-height: 1.05; margin: 8px 0 10px; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .cover-title { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 1.2rem; color: var(--muted); overflow-wrap: anywhere; }
+  .cover-note { margin: 22px auto 0; max-width: 360px; font-family: 'Fraunces', Georgia, serif; font-size: 1.06rem; white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px 18px; border-radius: 14px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
+  .cal-root[data-theme="minimal"] .cover-note { background: #fff; border-color: rgba(0,0,0,.08); }
+  .cover-from { margin-top: 14px; color: var(--muted); font-size: .95rem; }
+  .btn-open { margin-top: 28px; border: 0; border-radius: 99px; padding: 16px 30px; font-size: 1.05rem; font-weight: 700; background: var(--ink); color: var(--bg2); cursor: pointer; box-shadow: 0 10px 26px rgba(0,0,0,.3); transition: transform .15s; min-height: 52px; }
+  .btn-open:hover { transform: translateY(-2px); }
+  .btn-open:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  /* calendar screen */
+  #app { max-width: 880px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 16px 40px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+  .brandmini { font-size: .75rem; color: var(--muted); text-decoration: none; letter-spacing: .04em; }
+  .tools { display: flex; gap: 8px; }
+  .tool { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: var(--ink); cursor: pointer; font-size: 1.05rem; display: flex; align-items: center; justify-content: center; }
+  .cal-root[data-theme="minimal"] .tool { border-color: rgba(0,0,0,.14); background: #fff; }
+  .tool[aria-pressed="false"] { opacity: .55; }
+  .tool:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cal-head { text-align: center; margin: 4px 0 18px; }
+  .cal-head h1 { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(1.7rem, 6.5vw, 2.6rem); line-height: 1.1; overflow-wrap: anywhere; }
+  .cal-head .sub { color: var(--muted); margin-top: 4px; font-size: .95rem; overflow-wrap: anywhere; }
+  .status { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 14px; border-radius: 99px; background: rgba(255,255,255,.1); font-size: .88rem; font-weight: 500; }
+  .cal-root[data-theme="minimal"] .status { background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+  .status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+  .board { padding: 14px; border-radius: 20px; background: rgba(0,0,0,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); --door-min: 70px; --gap: 10px; }
+  .cal-root[data-theme="minimal"] .board { background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 20px 50px rgba(0,0,0,.06); }
+  @media (min-width: 700px) { .board { padding: 22px; --gap: 14px; max-width: 760px; margin: 0 auto; } }
+  .progress { margin: 16px auto 0; text-align: center; font-size: .82rem; color: var(--muted); }
+  .foot { text-align: center; margin-top: 34px; font-size: .82rem; color: var(--muted); }
+  .foot a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+
+  /* unpaid banner */
+  #promo { position: sticky; top: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; background: #fffaf1; color: #2a1d1a; font-size: .86rem; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+  #promo a { background: #9b2335; color: #fff; text-decoration: none; padding: 7px 14px; border-radius: 99px; font-weight: 600; white-space: nowrap; }
+
+  /* preview tools (only for the creator) */
+  #prevbar { position: sticky; top: 0; z-index: 3000; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; padding: 9px 12px; background: #2a1d1a; color: #fff8ec; font-size: .8rem; }
+  #prevbar b { letter-spacing: .18em; font-size: .7rem; background: #9b2335; padding: 3px 8px; border-radius: 4px; }
+  #prevbar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  #prevbar input[type=date] { font: inherit; padding: 3px 6px; border-radius: 6px; border: 0; }
+  #prevbar input[type=checkbox] { width: 16px; height: 16px; accent-color: #e7b84f; }
+
+  /* error */
+  #err { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 30px; }
+  #err h1 { font-family: 'Fraunces', Georgia, serif; font-size: 2rem; margin-bottom: 10px; }
+  #err p { color: var(--muted); max-width: 380px; margin: 0 auto 22px; }
+  #err a { display: inline-block; background: var(--ink); color: var(--bg2); padding: 13px 22px; border-radius: 99px; text-decoration: none; font-weight: 700; }
+  @media (prefers-reduced-motion: reduce) { .seal, .cover-inner { animation: none; } }
+</style>
+</head>
+<body class="cal-root" data-theme="classic">
+<div id="prevbar" class="hidden" role="region" aria-label="Preview tools">
+  <b>PREVIEW</b>
+  <label><input type="checkbox" id="pvAll" checked> Let me open every door</label>
+  <label>Pretend today is <input type="date" id="pvDate" aria-label="Pretend today is"></label>
+</div>
+<div id="promo" class="hidden" role="region" aria-label="Made with Little Doors">
+  <span>🎁 Made with <strong>Little Doors</strong> — make a calendar for someone you love</span>
+  <a href="../">Make your own</a>
+</div>
+
+<main>
+  <section id="cover" class="hidden" aria-labelledby="coverFor">
+    <div class="cover-inner">
+      <div class="seal" aria-hidden="true"><b id="sealN">24</b><small id="sealL">little doors</small></div>
+      <div class="kicker" id="coverKicker">A calendar made for</div>
+      <h1 class="cover-for" id="coverFor">You</h1>
+      <p class="cover-title" id="coverTitle"></p>
+      <p class="cover-note hidden" id="coverNote"></p>
+      <p class="cover-from hidden" id="coverFrom"></p>
+      <button class="btn-open" id="btnOpen" type="button">Open my calendar</button>
+    </div>
+  </section>
+
+  <section id="app" class="hidden" aria-labelledby="calTitle">
+    <div class="topbar">
+      <a class="brandmini" href="../">Little Doors</a>
+      <div class="tools">
+        <button class="tool" id="tSnow" type="button" aria-pressed="true" aria-label="Falling snow effect" title="Snow / sparkle effect">❄</button>
+        <button class="tool" id="tSound" type="button" aria-pressed="false" aria-label="Sound" title="Sound">🔈</button>
+      </div>
+    </div>
+    <header class="cal-head">
+      <h1 id="calTitle">Your calendar</h1>
+      <p class="sub" id="calSub"></p>
+      <div class="status" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="statusText"></span></div>
+    </header>
+    <div class="board"><div id="grid" role="group" aria-label="Calendar doors"></div></div>
+    <p class="progress" id="progress"></p>
+    <footer class="foot">
+      <p>Doors open at midnight in your time zone. Opened doors are remembered on this device.</p>
+      <p style="margin-top:8px">Made with Little Doors · <a href="../">Make your own calendar</a></p>
+    </footer>
+  </section>
+
+  <section id="err" class="hidden">
+    <div>
+      <h1 id="errTitle">This calendar link looks incomplete</h1>
+      <p id="errText">Part of the link may have been cut off when it was copied. Ask the sender to share it again, or make a calendar of your own.</p>
+      <a href="../">Make a digital advent calendar</a>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/calendar.js"></script>
+<script>
+// ---- config (SPEC) ----
+const SITE = 'advent';
+const API = 'https://wheel-access.riggewheel.workers.dev';
+const LINKS = { gift: 'https://buy.stripe.com/3cIeVd3Iw3RXfp9dcq7IY0g' };
+
+// ---- paywall client (from _platform/paywall-client.js) ----
+function isMockPay() { try { return new URLSearchParams(location.search).get('mockpay') === '1'; } catch (e) { return false; } }
+async function _paywallPost(path, payload) {
+  const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ site: SITE }, payload)), signal: ctrl.signal });
+    if (r.status >= 500) throw new Error('server_' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+async function checkGift(session_id, h) { if (isMockPay()) return { valid: true }; const res = await _paywallPost('/gift', { session_id, h }); return { valid: res.valid === true }; }
+function _bytesFromB64url(str) { const b64 = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4); const bin = atob(b64); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+async function decodeGift(g) {
+  if (typeof g !== 'string' || !/^[A-Za-z0-9_-]+$/.test(g) || g.length > 20000) throw new Error('bad_gift');
+  const stream = new Blob([_bytesFromB64url(g)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return JSON.parse(await new Response(stream).text());
+}
+async function hash16(g) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(g)); return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }
+function readGiftFragment() { const p = new URLSearchParams(location.hash.slice(1)); return { g: p.get('g'), s: p.get('s'), p: p.get('p') }; }
+
+// ---- viewer ----
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+let data, h, isPreview = false, unpaid = false, opened = new Set(), redeemed = new Set(), doorEls = {}, lastDay = null;
+let pretend = null; // preview-only date override
+const nowDate = () => {
+  if (pretend) { const r = new Date(); const p = LD.parseYmd(pretend); p.setHours(r.getHours(), r.getMinutes(), r.getSeconds()); return p; }
+  return new Date();
+};
+const unlockAll = () => isPreview && $('pvAll').checked;
+
+function showError(title, text) {
+  if (title) $('errTitle').textContent = title;
+  if (text) $('errText').textContent = text;
+  $('err').classList.remove('hidden');
+}
+
+async function init() {
+  const frag = readGiftFragment();
+  if (!frag.g) { showError('There’s no calendar in this link', 'Calendar links carry their content after a “#”. Ask the sender for the full link — or make your own calendar in a few minutes.'); return; }
+  try { data = LD.normalize(await decodeGift(frag.g)); }
+  catch (e) { showError(); return; }
+  h = await hash16(frag.g);
+  isPreview = frag.p === '1';
+  document.body.dataset.theme = data.th;
+  const tc = { classic: '#1b4a3b', cozy: '#4a352a', minimal: '#fbf9f5', kids: '#3d6fe0', romantic: '#5c1a33' }[data.th];
+  document.querySelector('meta[name=theme-color]').content = tc;
+  document.title = (data.t || (data.m === 'c' ? 'A countdown calendar' : 'An advent calendar')) + (data.r ? ' for ' + data.r : '') + ' · Little Doors';
+
+  if (isPreview) {
+    $('prevbar').classList.remove('hidden');
+    opened = new Set(); redeemed = new Set();
+    $('pvDate').value = LD.ymd(new Date());
+    $('pvAll').addEventListener('change', render);
+    $('pvDate').addEventListener('change', () => { pretend = $('pvDate').value || null; render(); });
+  } else {
+    opened = new Set(store.get('advent_open_' + h, []));
+    redeemed = new Set(store.get('advent_redeem_' + h, []));
+    verify(frag.s);
+  }
+  fillCover();
+  // returning visitors skip the cover
+  if (!isPreview && store.get('advent_seen_' + h, false)) startCalendar(false);
+  else $('cover').classList.remove('hidden');
+}
+
+async function verify(s) {
+  if (!s) { setUnpaid(true); return; }
+  try { const r = await checkGift(s, h); setUnpaid(!r.valid); }
+  catch (e) { setUnpaid(false); /* fail open when the API is unreachable */ }
+}
+function setUnpaid(v) { unpaid = v; $('promo').classList.toggle('hidden', !v); }
+
+function fillCover() {
+  const c = data.m === 'c';
+  $('sealN').textContent = data.n;
+  $('sealL').textContent = c ? (data.n === 1 ? 'day to go' : 'day countdown') : 'little doors';
+  $('coverKicker').textContent = c ? 'A countdown made for' : 'An advent calendar made for';
+  $('coverFor').textContent = data.r || 'You';
+  $('coverTitle').textContent = data.t || (c ? (data.ev ? 'Counting down to ' + data.ev : 'Counting down the days') : 'One little door for every day');
+  if (data.i) { $('coverNote').textContent = data.i; $('coverNote').classList.remove('hidden'); }
+  if (data.f) { $('coverFrom').textContent = 'With love from ' + data.f; $('coverFrom').classList.remove('hidden'); }
+}
+
+function startCalendar(fromTap) {
+  $('cover').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  if (!isPreview) store.set('advent_seen_' + h, true);
+  const c = data.m === 'c';
+  $('calTitle').textContent = data.t || (c ? (data.ev ? 'Countdown to ' + data.ev : 'Countdown calendar') : 'Advent calendar');
+  const bits = [];
+  if (data.r) bits.push('For ' + data.r);
+  if (data.f) bits.push('from ' + data.f);
+  $('calSub').textContent = bits.join(' ');
+  $('calSub').classList.toggle('hidden', !bits.length);
+  // effects: default on unless reduced motion, remembered
+  const fxPref = store.get('advent_fx', null);
+  setFx(fxPref === null ? !LD.reducedMotion() : fxPref);
+  setSound(store.get('advent_sound', false));
+  render();
+  if (fromTap) { const g = $('grid'); g.style.opacity = 0; requestAnimationFrame(() => { g.style.transition = 'opacity .6s'; g.style.opacity = 1; }); }
+  setInterval(tick, 20000);
+}
+
+function setFx(on) {
+  $('tSnow').setAttribute('aria-pressed', on);
+  const fx = LD.THEMES[data.th].fx;
+  $('tSnow').textContent = fx === 'hearts' ? '♥' : fx === 'confetti' ? '✺' : '❄';
+  LD.setAmbient(on ? fx : null);
+}
+function setSound(on) { $('tSound').setAttribute('aria-pressed', on); $('tSound').textContent = on ? '🔊' : '🔈'; }
+$('tSnow').addEventListener('click', () => { const on = $('tSnow').getAttribute('aria-pressed') !== 'true'; setFx(on); store.set('advent_fx', on); });
+$('tSound').addEventListener('click', () => { const on = $('tSound').getAttribute('aria-pressed') !== 'true'; setSound(on); store.set('advent_sound', on); if (on) LD.chime(); });
+const soundOn = () => $('tSound').getAttribute('aria-pressed') === 'true';
+$('btnOpen').addEventListener('click', () => { startCalendar(true); if (soundOn()) LD.chime(); });
+
+function render() {
+  const now = nowDate();
+  lastDay = LD.ymd(now);
+  doorEls = LD.buildGrid($('grid'), data, { now, unlockAll: unlockAll(), opened, onDoor });
+  setCols();
+  updateStatus(now);
+}
+function setCols() { // tidy rows: pick a column count that divides the door count when possible
+  const n = data.n, wide = matchMedia('(min-width: 700px)').matches;
+  const opts = wide ? [6, 7, 5, 8] : [4, 5, 3];
+  const c = opts.find((k) => n % k === 0) || opts[0];
+  $('grid').style.gridTemplateColumns = 'repeat(' + Math.min(c, n) + ', minmax(0, 1fr))';
+}
+addEventListener('resize', () => { if (data) setCols(); });
+function tick() { // unlock new doors at midnight without a refresh; keep the "next door in" timer fresh
+  const now = nowDate();
+  if (LD.ymd(now) !== lastDay) render(); else updateStatus(now);
+}
+
+function fmtIn(ms) {
+  const m = Math.max(1, Math.round(ms / 60000));
+  if (m < 60) return m + ' min';
+  const hh = Math.floor(m / 60), mm = m % 60;
+  return hh + 'h ' + (mm ? mm + 'm' : '');
+}
+function updateStatus(now) {
+  const start = LD.parseYmd(data.s), idx = LD.dayDiff(start, now), c = data.m === 'c';
+  const midnight = LD.addDays(now, 1); const toMid = midnight - now;
+  let t;
+  if (idx < 0) {
+    const d = -idx;
+    t = 'First door opens ' + LD.fmtLong(start) + (d === 1 ? ' (tomorrow)' : ' (in ' + d + ' days)');
+  } else if (idx >= data.n - 1) {
+    if (c) t = idx === data.n - 1 ? 'It’s the big day! 🎉' : 'The big day has arrived 🎉';
+    else t = 'All ' + data.n + ' doors are open ✨';
+  } else {
+    const ready = !opened.has(idx);
+    if (c) { const left = data.n - 1 - idx; t = left + (left === 1 ? ' day' : ' days') + ' until ' + (data.ev || 'the big day') + (ready ? ' · today’s door is ready' : ' · next door in ' + fmtIn(toMid)); }
+    else t = ready ? 'Day ' + (idx + 1) + ' · today’s door is ready' : 'Day ' + (idx + 1) + ' · next door in ' + fmtIn(toMid);
+  }
+  if (isPreview && unlockAll()) t = 'Preview: every door can be opened';
+  $('statusText').textContent = t;
+  $('progress').textContent = opened.size + ' of ' + data.n + ' doors opened';
+}
+
+function saveOpened() { if (!isPreview) store.set('advent_open_' + h, [...opened]); }
+function onDoor(i, btn, ok) {
+  const now = nowDate();
+  if (!ok) {
+    btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
+    LD.toast(LD.opensLabel(data, i, now) + ' 🔒');
+    if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
+    return;
+  }
+  if (opened.has(i)) { openCard(i, btn); return; }
+  opened.add(i); saveOpened();
+  btn.classList.add('is-open'); btn.classList.remove('is-today');
+  LD.labelDoor(btn, data, i, now, true);
+  updateStatus(now);
+  const r = btn.getBoundingClientRect();
+  const last = i === data.n - 1;
+  LD.burst(r.left + r.width / 2, r.top + r.height / 2, { n: 26 });
+  if (soundOn()) LD.chime(last);
+  setTimeout(() => {
+    openCard(i, btn);
+    if (last || opened.size === data.n) { LD.confetti(); if (soundOn()) LD.chime(true); }
+  }, LD.reducedMotion() ? 150 : 700);
+}
+function openCard(i, btn) {
+  const now = nowDate();
+  const avail = [];
+  for (let k = 0; k < data.n; k++) if (opened.has(k) && (unlockAll() || LD.openable(data, k, now))) avail.push(k);
+  const pos = avail.indexOf(i);
+  LD.showCard(data, i, {
+    preview: isPreview || unpaid,
+    redeemed: redeemed.has(i),
+    onRedeem: (on) => { on ? redeemed.add(i) : redeemed.delete(i); if (!isPreview) store.set('advent_redeem_' + h, [...redeemed]); if (on) { LD.confetti(); if (soundOn()) LD.chime(true); } },
+    hasPrev: pos > 0, hasNext: pos > -1 && pos < avail.length - 1,
+    onPrev: () => openCard(avail[pos - 1], doorEls[avail[pos - 1]]),
+    onNext: () => openCard(avail[pos + 1], doorEls[avail[pos + 1]]),
+    returnFocus: btn,
+  });
+}
+window.addEventListener('hashchange', () => location.reload());
+init().catch(() => showError());
+</script>
+</body>
+</html>
