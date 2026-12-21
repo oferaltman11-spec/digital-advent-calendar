@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /view/
 
-Sitemap: https://oferaltman11-spec.github.io/digital-advent-calendar/sitemap.xml
+Sitemap: https://mosaicstudioshq.com/digital-advent-calendar/sitemap.xml
