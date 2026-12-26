@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://mosaicstudioshq.com/digital-advent-calendar/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://mosaicstudioshq.com/digital-advent-calendar/pricing/</loc><priority>0.6</priority></url>
-  <url><loc>https://mosaicstudioshq.com/digital-advent-calendar/privacy/</loc><priority>0.2</priority></url>
-  <url><loc>https://mosaicstudioshq.com/digital-advent-calendar/terms/</loc><priority>0.2</priority></url>
+  <url><loc>https://mosaicstudioshq.com/digital-advent-calendar/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://mosaicstudioshq.com/digital-advent-calendar/pricing/</loc><lastmod>2026-12-26</lastmod></url>
 </urlset>

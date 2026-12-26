@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /view/
 
 Sitemap: https://mosaicstudioshq.com/digital-advent-calendar/sitemap.xml
